@@ -7,6 +7,20 @@ Production-ready FastAPI + SQLAlchemy + Jinja2 + Razorpay web application for **
 - **100% Direct In-House Delivery:** No third-party apps (Swiggy/Zomato removed).
 - **Strict Server-Side Pricing & Payment Security:** All totals (subtotal, 5% GST, delivery fee) are recomputed exclusively on the backend from DB values. Razorpay signatures and webhooks use HMAC-SHA256 verification and `webhook_events.event_id` idempotency.
 
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Python 3.10+ |
+| Backend Framework | FastAPI |
+| ASGI Server | Uvicorn |
+| Templating | Jinja2 |
+| Database | SQLAlchemy ORM + SQLite (PostgreSQL supported) |
+| Validation | Pydantic v2 |
+| Payments | Razorpay (UPI, Cards, Netbanking, Wallets) |
+| Security | PBKDF2-SHA256 password hashing, HMAC-SHA256 payment/webhook verification |
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+
 ## 1. Local Setup
 
 ```bash
