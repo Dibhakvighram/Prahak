@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Prahak — Direct Food Ordering{% endblock %}</title>
+  <meta name="description" content="Prahak direct online ordering platform. Sign in to order Godavari Specials and Hak Specials delivered straight from our kitchen." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23162A24'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='38' fill='%23C59B5F'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Prahak Order Menu">
+        <span class="brand-mark">P</span>
+        <span class="brand-text">Prahak</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a href="/" class="nav-link">Order Menu</a>
+        <a href="/orders" class="nav-link">My Orders</a>
+        <a href="/checkout" class="nav-link">Checkout</a>
+      </nav>
+
+      <div class="header-actions">
+        {% if user %}
+        <span style="font-size:0.82rem;color:var(--gold-light);display:none;" class="user-greet-desktop">Hi, {{ user.full_name.split(' ')[0] }}</span>
+        {% endif %}
+        <a href="/checkout" class="cart-link" aria-label="View cart and checkout">
+          <span aria-hidden="true">&#128722;</span>
+          <span id="header-cart-badge" class="cart-badge hidden">0</span>
+        </a>
+        {% if user %}
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Logout</button>
+        {% endif %}
+        <button id="hamburger-btn" class="hamburger-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation">
+      <a href="/">Order Menu</a>
+      <a href="/orders">My Orders</a>
+      <a href="/checkout">Cart &amp; Checkout</a>
+      {% if user %}
+      <button id="mobile-logout-btn" type="button" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Logout ({{ user.full_name.split(' ')[0] }})</button>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer" style="padding:2rem 0;">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>&copy; 2026 Prahak Direct Ordering &middot; 100% In-House Delivery (No Third-Party Apps)</span>
+        <span>Godavari Specials &amp; Hak Specials</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

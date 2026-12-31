@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Orders — Prahak{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+  <div class="container" style="max-width:860px;">
+    <p class="eyebrow">Order History</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.6rem);color:var(--forest);margin-bottom:1.5rem;">My Orders</h1>
+
+    {% if not orders %}
+    <div class="panel" style="text-align:center;">
+      <p style="color:var(--charcoal-muted);margin:0 0 1.25rem;">You haven't placed any orders yet.</p>
+      <a href="/" class="btn btn-primary">Browse Order Menu</a>
+    </div>
+    {% else %}
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      {% for o in orders %}
+      <article class="panel" style="padding:1.5rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;padding-bottom:0.85rem;border-bottom:1px solid var(--cream-border);">
+          <div>
+            <strong style="font-size:1.05rem;color:var(--forest);">{{ o.order_number }}</strong>
+            <span style="font-size:0.8rem;color:var(--charcoal-muted);margin-left:0.5rem;">{{ o.order_type.replace('_', ' ').title() }}</span>
+          </div>
+          <span class="tag {% if o.status == 'paid' %}tag-veg{% elif o.status == 'failed' %}tag-non-veg{% else %}tag-spicy{% endif %}">
+            {{ o.status.upper() }}
+          </span>
+        </div>
+
+        <div style="margin:0.85rem 0;">
+          {% for item in o.items %}
+          <div class="summary-row">
+            <span>{{ item.quantity }} &times; {{ item.name_snapshot }}</span>
+            <span>₹{{ '%.2f'|format((item.unit_price_paise * item.quantity) / 100) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="summary-row summary-total" style="margin-top:0.25rem;">
+          <span>Total</span>
+          <span>₹{{ '%.2f'|format(o.total_paise / 100) }}</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

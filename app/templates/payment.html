@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Payment — Prahak Direct Ordering{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+  <div class="container" style="max-width:640px;">
+    <p class="eyebrow">Direct Payment</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.6rem);color:var(--forest);margin-bottom:1.5rem;">Complete Your Payment</h1>
+
+    <div class="panel">
+      <div style="background:var(--cream);border:1px solid var(--cream-border);border-radius:12px;padding:1.1rem;margin-bottom:1.5rem;">
+        <div class="summary-row"><span>Order Number</span><strong>{{ order.order_number }}</strong></div>
+        <div class="summary-row"><span>Customer</span><strong>{{ order.customer_name }}</strong></div>
+        <div class="summary-row"><span>Order Type</span><strong>{{ order.order_type.replace('_', ' ').title() }}</strong></div>
+        <div class="summary-row summary-total">
+          <span>Amount Payable</span>
+          <span style="color:var(--terracotta);">₹{{ '%.2f'|format(order.total_paise / 100) }}</span>
+        </div>
+      </div>
+
+      <p style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--forest);margin:0 0 0.6rem;">Select Payment Method</p>
+      <div class="order-type-group" role="tablist" aria-label="Payment method">
+        <button type="button" class="order-type-btn pay-method-btn active" data-method="upi">UPI</button>
+        <button type="button" class="order-type-btn pay-method-btn" data-method="card">Card</button>
+        <button type="button" class="order-type-btn pay-method-btn" data-method="cod">Cash / COD</button>
+      </div>
+
+      <form id="direct-payment-form" data-order-id="{{ order.id }}">
+        <div id="method-upi" class="method-panel">
+          <div class="field">
+            <label for="upi-id">UPI ID</label>
+            <input id="upi-id" type="text" placeholder="yourname@upi" value="guest@upi" />
+          </div>
+        </div>
+
+        <div id="method-card" class="method-panel hidden">
+          <div class="field">
+            <label for="card-name">Name on Card</label>
+            <input id="card-name" type="text" value="{{ order.customer_name }}" placeholder="Full Name" />
+          </div>
+          <div class="field" style="margin-top:0.85rem;">
+            <label for="card-number">Card Number (demo)</label>
+            <input id="card-number" type="text" placeholder="4242 •••• •••• 4242" />
+          </div>
+          <div class="form-grid form-grid-2" style="margin-top:0.85rem;">
+            <div class="field">
+              <label for="card-exp">Expiry</label>
+              <input id="card-exp" type="text" placeholder="12/28" />
+            </div>
+            <div class="field">
+              <label for="card-cvv">CVV</label>
+              <input id="card-cvv" type="password" maxlength="4" placeholder="123" />
+            </div>
+          </div>
+        </div>
+
+        <div id="method-cod" class="method-panel hidden">
+          <p style="margin:0;color:var(--charcoal-muted);font-size:0.9rem;background:var(--cream);padding:0.9rem;border-radius:10px;border:1px solid var(--cream-border);">
+            Pay in cash or UPI directly to the Prahak in-house rider upon delivery.
+          </p>
+        </div>
+
+        <div id="payment-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button id="confirm-pay-btn" type="submit" class="btn btn-primary btn-block" style="margin-top:1.5rem;">
+          Pay ₹{{ '%.2f'|format(order.total_paise / 100) }}
+        </button>
+
+        <div style="text-align:center;margin-top:0.9rem;">
+          <a href="/payment/failed?order_id={{ order.id }}&reason=Payment+cancelled+by+user." style="font-size:0.84rem;color:var(--charcoal-muted);">Cancel Payment</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    let selectedMethod = 'upi';
+    const btns = document.querySelectorAll('.pay-method-btn');
+    const panels = {
+      upi: document.getElementById('method-upi'),
+      card: document.getElementById('method-card'),
+      cod: document.getElementById('method-cod'),
+    };
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedMethod = btn.dataset.method;
+        btns.forEach((b) => b.classList.toggle('active', b === btn));
+        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('hidden', k !== selectedMethod));
+      });
+    });
+
+    const form = document.getElementById('direct-payment-form');
+    const err = document.getElementById('payment-error');
+    const payBtn = document.getElementById('confirm-pay-btn');
+    const orderId = Number(form.dataset.orderId);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.classList.add('hidden');
+      payBtn.disabled = true;
+      payBtn.textContent = 'Completing Payment...';
+
+      try {
+        const res = await fetch('/api/payments/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order_id: orderId, method: selectedMethod }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Payment could not be completed.');
+        window.location.href = `/payment/success?order_id=${orderId}`;
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+        payBtn.disabled = false;
+        payBtn.textContent = 'Try Again';
+      }
+    });
+  });
+</script>
+{% endblock %}

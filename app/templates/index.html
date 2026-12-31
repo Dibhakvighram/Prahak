@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Order Menu — Prahak Direct Ordering{% endblock %}
+
+{% block content %}
+<section style="padding:6.5rem 0 1.75rem;background:var(--forest);color:var(--cream);border-bottom:1px solid rgba(197,155,95,0.28);">
+  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.25rem;">
+    <div>
+      <p class="eyebrow eyebrow-gold">100% Direct Delivery &middot; No Third-Party Apps</p>
+      <h1 style="font-size:clamp(2.1rem,4vw,3rem);color:var(--cream);">Order Menu</h1>
+      <p style="margin:0.4rem 0 0;color:rgba(250,246,240,0.8);font-size:0.94rem;">
+        Welcome, {{ user.full_name }}. Godavari Specials (A–Z) followed by Hak Specials (A–Z).
+      </p>
+    </div>
+    <a href="/checkout" class="btn btn-primary">Go to Checkout</a>
+  </div>
+</section>
+
+<section class="section section-warm" id="menu" style="padding:2.5rem 0 4.5rem;">
+  <div class="container">
+    <div class="tabs-row" role="tablist" aria-label="Menu categories">
+      <button type="button" role="tab" class="tab-btn active" data-category="All">All (18)</button>
+      <button type="button" role="tab" class="tab-btn" data-category="Godavari Specials">Godavari Specials (6)</button>
+      <button type="button" role="tab" class="tab-btn" data-category="Hak Specials">Hak Specials (12)</button>
+    </div>
+
+    <div class="filters-row" aria-label="Dietary filters" style="margin-bottom:2rem;">
+      <button type="button" class="filter-btn active" data-diet="All">All</button>
+      <button type="button" class="filter-btn" data-diet="Veg">Veg</button>
+      <button type="button" class="filter-btn" data-diet="Vegan">Vegan</button>
+      <button type="button" class="filter-btn" data-diet="Non-Veg">Non-Veg</button>
+      <button type="button" class="filter-btn" data-diet="Spicy">Spicy</button>
+    </div>
+
+    <div id="menu-grid" class="grid-3">
+      {% for item in menu_items %}
+      <article class="card menu-card" data-category="{{ item.category }}" data-diet="{{ item.dietary_tag }}">
+        <div class="card-media">
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+        </div>
+        <div class="card-body">
+          <p class="card-meta">{{ item.category }}</p>
+          <div class="card-title-row">
+            <h3>{{ item.name }}</h3>
+            <span class="price">₹{{ (item.price_paise / 100)|int }}</span>
+          </div>
+          <p class="card-desc">{{ item.description }}</p>
+          <div class="card-footer">
+            <div class="tags">
+              {% for tag in item.dietary_tag.split(',') %}
+              <span class="tag tag-{{ tag.strip().lower().replace(' ', '-') }}">{{ tag.strip() }}</span>
+              {% endfor %}
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm add-to-cart-btn"
+              data-id="{{ item.id }}"
+              data-name="{{ item.name }}"
+              data-price-paise="{{ item.price_paise }}"
+              data-image="{{ item.image_url }}"
+            >+ Add to Cart</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — Prahak{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+  <div class="container" style="max-width:680px;">
+    <div class="panel" style="text-align:center;">
+      <div style="width:68px;height:68px;border-radius:50%;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.25rem;">
+        &#10003;
+      </div>
+      <p class="eyebrow">Payment Confirmed</p>
+      <h1 style="font-size:clamp(2rem,4vw,2.6rem);color:var(--forest);">Thank You, {{ order.customer_name }}!</h1>
+      <p style="color:var(--charcoal-muted);margin-top:0.5rem;">
+        Your order is confirmed and being prepared fresh in our kitchen.
+        {% if order.order_type == 'delivery' %}Our own Prahak rider will deliver in ~35–45 minutes.{% endif %}
+      </p>
+
+      <div style="background:var(--cream);border:1px solid var(--cream-border);border-radius:12px;padding:1.25rem;text-align:left;margin:1.75rem 0;">
+        <div class="summary-row"><span>Order Number</span><strong>{{ order.order_number }}</strong></div>
+        <div class="summary-row"><span>Payment ID</span><strong>{{ payment.gateway_payment_id if payment and payment.gateway_payment_id else 'Verified' }}</strong></div>
+        <div class="summary-row"><span>Order Type</span><strong>{{ order.order_type.replace('_', ' ').title() }}</strong></div>
+        <div class="summary-row"><span>Status</span><strong style="color:#047857;">{{ order.status.upper() }}</strong></div>
+        <div style="border-top:1px solid var(--cream-border);margin:0.75rem 0;padding-top:0.75rem;">
+          {% for item in order.items %}
+          <div class="summary-row">
+            <span>{{ item.quantity }} &times; {{ item.name_snapshot }}</span>
+            <span>₹{{ '%.2f'|format((item.unit_price_paise * item.quantity) / 100) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total Paid</span>
+          <span>₹{{ '%.2f'|format(order.total_paise / 100) }}</span>
+        </div>
+      </div>
+
+      <a href="/" class="btn btn-primary">Return Home</a>
+    </div>
+  </div>
+</section>
+<script>
+  try { localStorage.removeItem('prahak_cart_v1'); } catch (e) {}
+</script>
+{% endblock %}
